@@ -34,3 +34,24 @@ Important findings:
 The job `notes` field should not be used for analytics logic because it is manually entered and inconsistent.
 
 
+---
+
+## Milestone 2 - Architecture Refactor
+
+Completed:
+
+- Reorganized project into modular packages.
+- Added package-level documentation.
+- Created dedicated API, Loader, Model, Utility, and Debug packages.
+- Split Job and Assignment into independent dataclass models.
+- Added shared datetime parsing utilities.
+- Implemented normailzed Job construction via `Job.from_api()`.
+- Implemented Assignment construction via `Assignment.from_api()`
+- Added helper properties for common job operations.
+- Updated imports throught the projects.
+
+Validation:
+
+- Successfully authenticated with the FieldPulse API.
+- Successfully retrieved live job data.
+- Successfully normalized raw API responses into Job dataclasses.

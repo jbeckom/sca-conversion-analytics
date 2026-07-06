@@ -1,4 +1,4 @@
-from src.api_client import FieldPulseClient
+from src.api.fieldpulse import FieldPulseClient
 
 
 def get_jobs_sample(limit: int = 25):
