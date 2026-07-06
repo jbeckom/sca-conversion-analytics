@@ -1,0 +1,15 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+
+data/incoming/*
+data/processed/*
+data/archive/*
+output/*
+
+!data/incoming/.gitkeep
+!data/processed/.gitkeep
+!data/archive/.gitkeep
+!output/.gitkeep
