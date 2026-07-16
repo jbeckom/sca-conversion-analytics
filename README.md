@@ -24,23 +24,39 @@ An opportunity is defined as:
 
 ## Current Project Status
 
-Completed:
+### Completed
 
 - Project scaffold created
 - Python 3.12 environment created via Homebrew
 - FieldPulse API authentication confirmed
-- SCA CSV loading confirmed
-- Job API sample retrieval confirmed
-- Raw job schema inspected
+- SCA CSV loading and normalization complete
+- Job API sample retrieval and normalization complete
+- Agreement dataclass implemented
+- CustomerTimeline model implemented
+- Customer timeline construction complete
+- Shared parsing utilities implemented
+    - Dates
+    - IDs
+    - Currency
+    - Addresses
+- Initial validation framework implemented
+- Agreement filtering (Canceled / Invalid) implemented
 
-Next planned steps:
+### In Progress
 
-1. Add normalized data models using Python dataclasses.
-2. Create a Job dataclass.
-3. Create a job normalizer.
-4. Build SCA agreement timeline logic.
-5. Build opportunity detection logic.
-6. Build conversion reporting
+- Evolving project architecture into a reusable Operations Analytics platform.
+- Refining domain models around Customer, Service Location, Agreements, and Jobs.
+
+### Next planned steps
+
+1. Introduce Service Location model and timelines.
+2. Build Customer History model.
+3. Profile agreement data for edge cases.
+4. Detect overlapping agreements.
+5. Normalize job timelines by service loacation.
+6. Build opportunity detection engine.
+7. Build SCA conversion analytics.
+8. Expand reusable analytics framework for future operational reporting.
 
 
 ## Python Version

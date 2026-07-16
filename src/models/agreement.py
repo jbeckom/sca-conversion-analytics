@@ -1,6 +1,7 @@
 from src.utils.datetime import parse_date
 from src.utils.money import parse_money
 from src.utils.id import clean_id
+from src.utils.address import normalize_address
 from dataclasses import dataclass, asdict
 from datetime import date
 from typing import Any
@@ -23,7 +24,8 @@ class Agreement:
     end_date: date | None
     created_at: date | None
     sold_by: str | None
-    location: str | None
+    location_address: str | None
+    normalized_location_address: str | None
     annual_price: float | None
 
     def to_dict(self) -> dict[str, Any]:
@@ -70,7 +72,10 @@ class Agreement:
             end_date=parse_date(row.get("SCA End Date")),
             created_at=parse_date(row.get("Created Date")),
             sold_by=row.get("Sold By"),
-            location=row.get("Location"),
+            location_address=row.get("Location Address"),
+            normalized_location_address=normalize_address(
+                row.get("Location Address")
+            ),
             annual_price=parse_money(row.get("Total Annual Fee")),
         )
     

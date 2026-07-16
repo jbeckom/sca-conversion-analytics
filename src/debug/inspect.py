@@ -1,4 +1,5 @@
 from src.loaders.sca_loader import inspect_sca_file, load_sca_csv, load_agreements
+from src.loaders.timeline_builder import build_customer_timelines
 from src.api.fieldpulse import FieldPulseClient
 from src.loaders.job_loader import inspect_job_schema
 from src.models import Job, Agreement
@@ -57,4 +58,27 @@ def inspect_agreements(path: str, limit: int=5):
     for agreement in agreements[:limit]:
         print("-" * 60)
         print(agreement)
+
+        print(f"Location Address    : {agreement.location_address!r}")
+        print(f"Normailized Address : {agreement.normalized_location_address!r}")
+
+        print("\nAs dictionary:")
         print(agreement.to_dict())
+
+
+def inspect_customer_timelines(path: str, limit: int = 5) -> None:
+    agreements = load_agreements(path)
+    timelines = build_customer_timelines(agreements)
+
+    print(f"Built {len(timelines):,} customer timelines")
+
+    for timeline in list(timelines.values())[:limit]:
+        print("-" * 60)
+        print(f"Customer ID: {timeline.customer_id}")
+        print(f"Agreement count: {len(timeline.agreements)}")
+
+        for agreement in timeline.agreements:
+            print(
+                f"  {agreement.agreement_id}: "
+                f"{agreement.start_date} through {agreement.end_date}"
+            )

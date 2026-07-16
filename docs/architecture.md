@@ -133,3 +133,21 @@ These concerns should remain independent whenever practical.
 ### Small, Testable Components
 
 Each module should have a clearly defined responsibility and be independently testable.
+
+
+## Current Domain Models
+
+- Agreement
+- Assignment
+- Job
+- Customer Timeline
+
+Agreement data is normalized during loading and grouped into chronological customer timelines for downstream analytics.
+
+
+## Utilities
+
+- `datetime.py`
+- `money.py`
+- `id.py`
+- `address.py`

@@ -7,10 +7,12 @@ These dataclasses represent the normailized objects used throughout the applicat
 from .assignment import Assignment
 from .job import Job
 from .agreement import Agreement
+from .customer_timeline import CustomerTimeline
 
 
 __all__ = [
     "Assignment",
     "Job",
-    "Agreement"
+    "Agreement",
+    "CustomerTimeline",
 ]

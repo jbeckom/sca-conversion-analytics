@@ -17,7 +17,13 @@ def parse_datetime(value: str | None) -> datetime | None:
     
     formats = [
         "%Y-%m-%d %H:%M:%S",
-        "%Y-%m-%dT%H:%M:%S.%fZ"
+        "%Y-%m-%dT%H:%M:%S.%fZ",
+        "%Y-%m-%d",     # 2026-07-06
+        "%B %d, %Y",    # July 6, 2026
+        "%b %d, %Y",    # Jul 6, 2026
+        "%d-%b-%y",     # 6-Jul-26
+        "%m/%d/%y",     # 7/6/26
+        "%m/%d/%Y",     # 7/6/2026
     ]
 
     for fmt in formats:
@@ -37,6 +43,9 @@ def parse_date(value: Any) -> date | None:
     - 2026-07-06
     - July 6, 2026
     - Jul 6, 2026
+    - 6-Jul-26
+    - 7/6/26
+    - 7/6/2026
     """
     if value is None:
         return None
@@ -49,12 +58,15 @@ def parse_date(value: Any) -> date | None:
     formats = [
         "%Y-%m-%d",
         "%B %d, %Y",
-        "%b %d, %Y"
+        "%b %d, %Y",
+        "%d-%b-%y",
+        "%m/%d/%y",
+        "%m/%d/%Y",
     ]
 
     for fmt in formats:
         try:
-            return datetime.strptime(value[:10] if fmt == "%Y-%m-%d" else value, fmt).date()
+            return datetime.strptime(value, fmt).date()
         except ValueError:
             continue
 
