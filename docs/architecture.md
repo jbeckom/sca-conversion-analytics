@@ -151,3 +151,38 @@ Agreement data is normalized during loading and grouped into chronological custo
 - `money.py`
 - `id.py`
 - `address.py`
+
+
+## Analytics Processing Pipeline
+
+The analytics engine follows a staged processing pipeline desinged to isolate responsibilities and improve maintainability.
+
+```
+FieldPulse CSV
+        │
+        ▼
+CSV Loader
+        │
+        ▼
+Normalization
+        │
+        ▼
+Validation
+        │
+        ▼
+Agreement Objects
+        │
+        ▼
+Service Location Builder
+        │
+        ▼
+Agreement Timelines
+        │
+        ▼
+Analytics Engine
+        │
+        ▼
+Reporting / Metrics
+```
+
+Each stage performs a single responsibility before passing immutable domain objects to the next stage.

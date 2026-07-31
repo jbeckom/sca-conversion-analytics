@@ -30,7 +30,7 @@ def build_service_locations (
         agreements: list[Agreement],
 ) -> dict[tuple[int, str], ServiceLocation]:
     """
-    Group normalized agreements by custoemr and service location.
+    Group normalized agreements by customer and service location.
 
     The dictionary key is:
         (customer_id, normalized_location_address)

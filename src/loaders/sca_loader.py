@@ -40,13 +40,14 @@ def load_agreements(
         errors = agreement.validate()
 
         if errors:
-            validation_issues.append(
+            collected_validation_issues.append(
                 ValidationIssue(
                     source_file=Path(file_path).name,
                     row_number=row_number,
                     agreement_id=agreement.agreement_id,
                     customer_id=agreement.customer_id,
                     errors=errors,
+                    issue_code="INVALID AGREEMENT",
                 )
             )
             continue
@@ -58,7 +59,8 @@ def load_agreements(
                     row_number=row_number,
                     agreement_id=agreement.agreement_id,
                     customer_id=agreement.customer_id,
-                    errors=["Duplicate agreement ID in source file"]
+                    errors=["Duplicate agreement ID in source file"],
+                    issue_code="DUPLICATE_AGREEMENT_ID",
                 )
             )
             continue
@@ -72,8 +74,8 @@ def load_agreements(
     if skipped_canceled:
         print(f"Skipped {skipped_canceled:,} canceled agreement rows")
 
-    if validation_issues:
-        print(f"Skipped {len(validation_issues):,} invalid or duplicate agreement rows")
+    if collected_validation_issues:
+        print(f"Skipped {len(collected_validation_issues):,} invalid or duplicate agreement rows")
 
     return agreements
 

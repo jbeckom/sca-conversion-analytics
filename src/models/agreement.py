@@ -1,9 +1,9 @@
-from src.utils.datetime import parse_date
+from src.utils.datetime import parse_date, parse_datetime
 from src.utils.money import parse_money
 from src.utils.id import clean_id
 from src.utils.address import normalize_address
 from dataclasses import dataclass, asdict
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 
@@ -22,7 +22,7 @@ class Agreement:
     status: str | None
     start_date: date | None
     end_date: date | None
-    created_at: date | None
+    created_at: datetime | None
     sold_by: str | None
     location_address: str | None
     normalized_location_address: str | None
@@ -42,9 +42,9 @@ class Agreement:
         Validate required agreement fields.
 
         This is intentionally lightweight for now.
-        A broader validation and expection reporting layer will be added later.
+        A broader validation and exception reporting layer will be added later.
         """
-        errors = []
+        errors: list[str] = []
 
         if self.agreement_id is None:
             errors.append("Missing agreement_id")
@@ -80,7 +80,7 @@ class Agreement:
             status=row.get("Status"),
             start_date=parse_date(row.get("SCA Start Date")),
             end_date=parse_date(row.get("SCA End Date")),
-            created_at=parse_date(row.get("Created Date")),
+            created_at=parse_datetime(row.get("Created At")),
             sold_by=row.get("Sold By"),
             location_address=row.get("Location Address"),
             normalized_location_address=normalize_address(

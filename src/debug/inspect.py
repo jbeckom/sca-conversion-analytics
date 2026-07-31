@@ -2,7 +2,7 @@ from src.loaders.sca_loader import inspect_sca_file, load_sca_csv, load_agreemen
 from src.loaders.timeline_builder import build_customer_timelines, build_service_locations
 from src.api.fieldpulse import FieldPulseClient
 from src.loaders.job_loader import inspect_job_schema
-from src.models import Job, Agreement
+from src.models import Job, Agreement, ValidationIssue
 
 
 def inspect_api_connection():
@@ -60,7 +60,7 @@ def inspect_agreements(path: str, limit: int=5):
         print(agreement)
 
         print(f"Location Address    : {agreement.location_address!r}")
-        print(f"Normailized Address : {agreement.normalized_location_address!r}")
+        print(f"Normalized Address : {agreement.normalized_location_address!r}")
 
         print("\nAs dictionary:")
         print(agreement.to_dict())
@@ -110,40 +110,20 @@ def inspect_service_locations(
             )
 
 
-def inspect_agreement_overlaps(path: str,) -> None:
-    agreements = load_agreements(path)
+def inspect_agreement_overlaps(path: str) -> None:
+    validation_issues: list[ValidationIssue] = []
+
+    agreements = load_agreements(
+        path,
+        validation_issues=validation_issues,
+    )
     locations = build_service_locations(agreements)
 
-    locations_with_overlaps = [
-        location for location in locations.values()
-        if location.has_overlapping_agreements()
-    ]
+    print(f"Captured {len(validation_issues):,} validation issues")
 
-    overlap_count = sum(
-        len(location.find_overlapping_agreements())
-        for location in locations_with_overlaps
-    )
-
-    print(
-        f"Found {overlap_count:,} overlapping agreement pairs "
-        f"across {len(locations_with_overlaps):,} service locations."
-    )
-
-    for location in locations_with_overlaps:
-        print("-" * 60)
-        print(f"Customer ID        : {location.customer_id}")
-        print(f"Original Address   : {location.original_address}")
-        print(f"Normalized Address : {location.normalized_address}")
-
-        for first, second in location.find_overlapping_agreements():
-            print(
-                f"  Agreement {first.agreement_id} "
-                f"{first.start_date} through "
-                f"{first.end_date or 'OPEN'}"
-            )
-            print(
-                f"  Agreement {second.agreement_id} "
-                f"{second.start_date} through "
-                f"{second.end_date or 'OPEN'}"
-            )
-            print("   Result: OVERLAP")
+    for issue in validation_issues[:5]:
+        print(
+            f"  Row {issue.row_number}, "
+            f"Agreement {issue.agreement_id}: "
+            f"{', '.join(issue.errors)}"
+        )

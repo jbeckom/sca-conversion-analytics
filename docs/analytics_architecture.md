@@ -14,7 +14,7 @@ The initial implementation focuses on Safety & Comfort Agreement conversion anal
 
 External data should be converted into consistent internal forms as early as possible.
 
-FieldPulse API responses and CSV exports may represent identifiers, dates, currency, addresses, and other values differently.  These differences should be resolved by loaders and normalization utilities before the data reaches tghe analytics layer.
+FieldPulse API responses and CSV exports may represent identifiers, dates, currency, addresses, and other values differently.  These differences should be resolved by loaders and normalization utilities before the data reaches the analytics layer.
 
 ### Validate Early
 
@@ -40,7 +40,7 @@ For example, the definition of an active agreement should operate on an `Agreeme
 
 ### Build Reusable Domain Models
 
-Core business concepts should be represented as reusablee models that can support multiple analytics modules.
+Core business concepts should be represented as reusable models that can support multiple analytics modules.
 
 Examples include:
 
@@ -55,6 +55,12 @@ Examples include:
 ### Preserve Traceability
 
 Normalized objects and analytics results should retain enough source information to trace a result back to the originating customer, agreement, job, location, or source file.
+
+### Immutable Domain Objects
+
+Analytics should operate on immutable domain models rather than mutable dictionaries or DataFrames.
+
+Domain models encapsulate both business state and business behavior while remaining independent from data-source implementations.
 
 
 ## Architecture Overview
@@ -85,9 +91,9 @@ Reporting
 Current data sources include:
 
 - FieldPulse API
-- FieldPuslse CSV exports
+- FieldPulse CSV exports
 
-Additional sources may be incorporated later wihtout changing core analytics rules.
+Additional sources may be incorporated later without changing core analytics rules.
 
 ### Loaders
 
@@ -102,7 +108,7 @@ Loaders are responsible for:
 
 Loaders should not contain analytics calculations.
 
-### Normailization
+### Normalization
 
 Shared utilities normalize source values into consistent internal representations.
 
@@ -113,13 +119,17 @@ Current normalization responsibilities include:
 - Currency values
 - Addresses
 
-Normalizatioln utilities should remain independent of individual analytics modules.
+Normalization utilities should remain independent of individual analytics modules.
 
 ### Validation
 
 Validation determines whether normalized records are suitable for analysis.
 
 Current validation is primarily implemented within domain models and loaders.  As the project grows, this may evolve into a broader validation and data-quality reporting layer.
+
+Validation produces structured ValidationIssue objects that preserve the original source information, validation failures, and duplicate detection results.
+
+This allows invalid record to be excluded from analytics while remaining fully traceable for reporting and debugging.
 
 Examples include:
 
@@ -133,34 +143,29 @@ Examples include:
 These models provide normalized representations of business entities and expose behavior needed by business rules.
 
 
-## Planned Domain Evolution
+## Domain Hierarchy
 
-Agreement coverage must ultimately be evaluated by both customer and service location.
+The analytics engine currently organizes agreement history using the following hierarchy:
 
 The current structure:
 
 ```
-Customer
-    └── Agreements
-
-will evolve toward:
-
 Customer
     └── Service Locations
             ├── Agreements
             └── Jobs
 ```
 
-This reflects the business rule that a customer may own multiple service locations, while each location should have no more than one active agreement atg a given time.
+Each ServiceLocation owns its own chronological agreement history.
 
-Planned models include:
+This architecture reflect the business reality that a customer may own multiple service locations while agreement coverage is evaluated independently for each property.
 
-- `ServiceLocation`
-- `ServiceLocationTimeline`
-- `CustomerHistory`
+Future models may include:
+
+- `JobTimeline`
 - `Opportunity`
-
-`CustomerTimeline` may be refactored or replaced as the service-location hierarchy is implemented.
+- `CustomerHistory`
+- `Equipment`
 
 
 ## Business Rules Layer
@@ -192,7 +197,7 @@ Future modules may include:
 - Callback analysis
 - Revenue analysis
 - Customer history analysis
-- Service-location analysys
+- Service-location analysis
 - Operational capacity and workload analysis
 
 Each analytics module should consume the same normalized domain objects and shared business rules.
@@ -217,30 +222,58 @@ Reporting should display analytics results but should not define the underlying 
 
 ## Current Implementation Status
 
-The project currently supports:
+The analytics platform currently supports:
+
+### Data Loading 
 
 - FieldPulse API authentication
 - SCA CSV ingestion
 - Job API retrieval
-- Agreement normalization
-- Job normalization
-- Share date, identifier, currency, and address utilities
-- Initgial agreement validation
-- Canceled-agreement filtering
-- Customer agreement timeline construction
-- Active-agreement lookup by date
+
+### Normalization
+
+- Date parsing
+- Datetime parsing
+- Identifier normalization
+- Currency normalization
+- Address normalization
+
+### Validation
+
+- Missing Customer ID detection
+- Missing Service Location detection
+- Missing Agreement Start Date detection
+- Invalid date range detection
+- Duplicate Agreement ID detection
+- Structured ValidationIssue reporting
+
+### Domain Models
+
+- Agreement
+- ServiceLocation
+- ValidationIssue
+
+### Timeline Construction
+
+- Service-location grouping
+- Chronological agreement timelines
+- Active-agreement lookup
+- Agreement overlap detection
+
+The analytics engine now operates on normalized ServiceLocation objects rather than customer-only agreement collections.
 
 
 ## Next Architectural Milestone
 
-The next milestone is the introduction of the service-location domain.
+With the ServiceLocation architecture complete, development shifts toward opportunity detection.
 
-This milestone will include:
+The nex tmajor milestones are:
 
-1. Creating the `ServiceLocation` model.
-2. Grouping agreements by customer and normalized service address.
-3. Building service-location agreement timelines.
-4. Detecting overlapping agreements with the same service location.
-5. Profiling the normalized agreement data before opportunity logic is introduced.
+1. Build Job domain timelines.
+2. Associate jobs with ServiceLocation objects.
+3. Determine agreement coverage at the time of each job.
+4. Identify SCA sales opportunities.
+5. Measure conversion performance.
+6. Expand validation reporting and overlap classification.
 
-Once this foundation is complete, jobs can be matched to service locations and evaluated by the opportunity engine.
+The current architecture is intended to support additional operational analytics beyond SCA conversion with minimal architectural change.

@@ -3,32 +3,28 @@ from typing import Any
 
 
 def parse_datetime(value: str | None) -> datetime | None:
-    """
-    Convert a FieldPulse datetime string into a datetime object.
+    """Parse supported datetime values from FieldPulse exports."""
 
-    FieldPulse may return:
-    - '2026-07-06 13:15:00'
-    - '2026-07-06T17:49:57.000000Z"
-
-    Some fields may be null.
-    """
-    if not value:
+    if value is None:
         return None
-    
-    formats = [
-        "%Y-%m-%d %H:%M:%S",
-        "%Y-%m-%dT%H:%M:%S.%fZ",
-        "%Y-%m-%d",     # 2026-07-06
-        "%B %d, %Y",    # July 6, 2026
-        "%b %d, %Y",    # Jul 6, 2026
-        "%d-%b-%y",     # 6-Jul-26
-        "%m/%d/%y",     # 7/6/26
-        "%m/%d/%Y",     # 7/6/2026
-    ]
 
-    for fmt in formats:
+    if isinstance(value, datetime):
+        return value
+
+    text = str(value).strip()
+
+    if not text or text.lower() == "nan" or text == "-":
+        return None
+
+    formats = (
+        "%B %d, %Y, %I:%M %p",
+        "%b %d, %Y, %I:%M %p",
+        "%Y-%m-%d %H:%M:%S",
+    )
+
+    for datetime_format in formats:
         try:
-            return datetime.strptime(value, fmt)
+            return datetime.strptime(text, datetime_format)
         except ValueError:
             continue
 

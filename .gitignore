@@ -3,13 +3,14 @@
 __pycache__/
 *.pyc
 .DS_Store
+*.zip
 
 data/incoming/*
 data/processed/*
-data/archive/*
+data/archived/*
 output/*
 
 !data/incoming/.gitkeep
 !data/processed/.gitkeep
-!data/archive/.gitkeep
+!data/archived/.gitkeep
 !output/.gitkeep

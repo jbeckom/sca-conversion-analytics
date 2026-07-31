@@ -36,7 +36,7 @@ The job `notes` field should not be used for analytics logic because it is manua
 
 ---
 
-## Milestone 2 - Architecture Refactor
+## Milestone: Architecture Refactor
 
 Completed:
 
@@ -55,3 +55,23 @@ Validation:
 - Successfully authenticated with the FieldPulse API.
 - Successfully retrieved live job data.
 - Successfully normalized raw API responses into Job dataclasses.
+
+
+---
+
+## Milestone: Service Location Architecture
+
+Completed:
+
+- Introduced the ServiceLocation domain model.
+- Refactored timeline construction around service locations.
+- Added normalized service-address groupings.
+- Implemented agreement overlap detection.
+- Added ValidationIssue domain model.
+- Added duplicate agreement detection.
+- Expanded agreement validation.
+- Added agreement timeline inspection utilities.
+
+Outcome:
+
+The analytics platform is now centered around individual service locations rather than customers, providing an accurate representation of maintenance agreement history and establishing the foundation for opportunity detection.

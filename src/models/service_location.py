@@ -50,12 +50,12 @@ class ServiceLocation:
                 continue
 
             starts_before_or_on_date = agreement.start_date <= on_date
-            ends_aftger_or_on_date = (
+            ends_after_or_on_date = (
                 agreement.end_date is None
                 or agreement.end_date >= on_date
             )
 
-            if starts_before_or_on_date and ends_aftger_or_on_date:
+            if starts_before_or_on_date and ends_after_or_on_date:
                 return agreement
             
         return None
@@ -76,7 +76,7 @@ class ServiceLocation:
         overlaps: list[tuple[Agreement, Agreement]] = []
 
         for index, current in enumerate(self.agreements):
-            for following in self.agreements[index +1:]:
+            for following in self.agreements[index + 1:]:
                 if current.start_date is None or following.start_date is None:
                     continue
 

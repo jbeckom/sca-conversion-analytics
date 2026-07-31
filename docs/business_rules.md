@@ -1,44 +1,80 @@
 # Business Rules
 
+## Agreement Rules
 
-## Opportunity Definition
+### Agreement Identity
 
-A job is considered an SCA opportunity when either:
+Agreement IDs uniquely identify maintenance agreements.
 
-1. The customer does not have an active SCA on the job date.
-2. The job is the final included maintenance visit on the active SCA.
-
-
-## Preferred Data Sources
-
-- `customer_id`
-- `maintenance_agreement_id`
-- `maintenance_occurrence_id`
-- `job_type`
-- `start_time`
-- `completed_at`
-- `assignments`
-
-
-## Data Source Rules
-
-### FieldPulse Job Notes
-
-The `notes` field is entered manually by CSR/Dispatch personnel.
-
-Because this field is free-form test, it must not be used for business logic.
-
-It may be useful for debugging or manual investigation only.
+Duplicate Agreement IDs within the same report are excluded from analytics and recorded as validation issues.
 
 ---
 
-### Datetime Parsing
+### Agreement Coverage
 
-FieldPulse currently returns two datetime formats:
+Agreement coverage begins on the Agreement Start Date.
 
-- `YYYY-MM-DD HH:MM:SS`
-- `YYYY-MM-DDTHH:MM:SS.ffffffZ`
+Agreement coverage ends ont eh Agreement End Date.
 
-The shared datetime parser is responsible for handling both formats.
+Coverage is inclusive of both dates.
 
-All application code should use the shared parser rather than parsing dates directly.
+### Overlapping Agreements
+
+Multiple overlapping agreements at a single service location are reported but are not automatically considered invalid.
+
+Some customers legitimately maintain multiple agreements for separate buildings for service areas.
+
+Future analytics may classify overlap as additional business requirements become available.
+
+---
+
+## Service Location Rules
+
+A customer may own multiple service locations.
+
+Service locations are uniquely identified by:
+
+- Customer ID
+- Normalized Service Address
+
+Address Line 2 is considered part of the service location identity whenever present.
+
+Agreement history is evaluatged independently for each service location.
+
+---
+
+## Opportunity Rules
+
+A job is considered an SCA opportunity when either:
+
+1. The service location has no active agreement on the job date.
+
+2. The job represents the final included maintenance visit on the active agreement.
+
+Opportunity calculations operate at the ServiceLocation level rather than the customer level.
+
+---
+
+## Validation Rules
+
+The following conditions prevent an agreement from entering the analytics engine:
+
+- Missing Customer ID
+- Missing Service Address
+- Missing Agreement Start Date
+- Agreement End Date precedes Agreement Start Date
+- Duplicate Agreement ID
+
+Validation failures are preserved as ValidationIssue objects.
+
+---
+
+## Data Source Assumptions
+
+### FieldPulse Job Notes
+
+The `notes` field is free-form text entered manually by CSR/Dispatch personnel.
+
+Because the field is not standardized, it must never be used as business logic.
+
+It may be used only for debugging or manual investigation.
