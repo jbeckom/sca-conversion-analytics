@@ -55,6 +55,16 @@ class Agreement:
         if self.start_date is None:
             errors.append("Missing start_date")
 
+        if not self.normalized_location_address:
+            errors.append("Missing location address")
+
+        if (
+            self.start_date is not None
+            and self.end_date is not None
+            and self.end_date < self.start_date
+        ):
+            errors.append("Agreement end date is before start date")
+
         return errors
     
     @classmethod

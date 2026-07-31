@@ -8,6 +8,8 @@ from .assignment import Assignment
 from .job import Job
 from .agreement import Agreement
 from .customer_timeline import CustomerTimeline
+from .service_location import ServiceLocation
+from .validation_issue import ValidationIssue
 
 
 __all__ = [
@@ -15,4 +17,6 @@ __all__ = [
     "Job",
     "Agreement",
     "CustomerTimeline",
+    "ServiceLocation",
+    "ValidationIssue",
 ]

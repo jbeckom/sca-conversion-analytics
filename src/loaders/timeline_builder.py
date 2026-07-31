@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from src.models import Agreement, CustomerTimeline
+from src.models import Agreement, CustomerTimeline, ServiceLocation
 
 
 def build_customer_timelines(
@@ -24,3 +24,43 @@ def build_customer_timelines(
         )
         for customer_id, customer_agreements in grouped.items()
     }
+
+
+def build_service_locations (
+        agreements: list[Agreement],
+) -> dict[tuple[int, str], ServiceLocation]:
+    """
+    Group normalized agreements by custoemr and service location.
+
+    The dictionary key is:
+        (customer_id, normalized_location_address)
+    """
+    locations: dict[tuple[int,str], ServiceLocation] = {}
+    skipped_missing_address = 0
+
+    for agreement in agreements:
+        if agreement.customer_id is None:
+            continue
+
+        if not agreement.normalized_location_address:
+            skipped_missing_address += 1
+            continue
+
+        key = (
+            agreement.customer_id,
+            agreement.normalized_location_address,
+        )
+
+        if key not in locations:
+            locations[key] = ServiceLocation(
+                customer_id=agreement.customer_id,
+                original_address=agreement.location_address or "",
+                normalized_address=agreement.normalized_location_address,
+            )
+
+        locations[key].add_agreement(agreement)
+
+    if skipped_missing_address:
+        print(f"Skipped {skipped_missing_address:,} agreements without service-location addresses.")
+
+    return locations

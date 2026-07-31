@@ -1,6 +1,6 @@
 import pandas as pd
 from pathlib import Path
-from src.models import Agreement
+from src.models import Agreement, ValidationIssue
 
 
 def load_sca_csv(file_path: str | Path) -> pd.DataFrame:
@@ -18,15 +18,20 @@ def load_sca_csv(file_path: str | Path) -> pd.DataFrame:
     return df
 
 
-def load_agreements(file_path: str | Path) -> list[Agreement]:
+def load_agreements(
+    file_path: str | Path,
+    validation_issues: list[ValidationIssue] | None = None,
+) -> list[Agreement]:
     df = load_sca_csv(file_path)
 
-    agreements = []
-    invalid_rows = []
+    agreements: list[Agreement] = []
+    collected_validation_issues: list[ValidationIssue] = []
+    seen_agreement_ids: set[int] = set()
     skipped_canceled = 0
 
     for index, row in df.iterrows():
         agreement = Agreement.from_csv(row.to_dict())
+        row_number = index + 3
 
         if agreement.is_canceled:
             skipped_canceled += 1
@@ -35,22 +40,40 @@ def load_agreements(file_path: str | Path) -> list[Agreement]:
         errors = agreement.validate()
 
         if errors:
-            invalid_rows.append({
-                "row_number": index + 3,
-                "agreement_id": agreement.agreement_id,
-                "customer_id": agreement.customer_id,
-                "status": agreement.status,
-                "errors": "; ".join(errors)
-            })
+            validation_issues.append(
+                ValidationIssue(
+                    source_file=Path(file_path).name,
+                    row_number=row_number,
+                    agreement_id=agreement.agreement_id,
+                    customer_id=agreement.customer_id,
+                    errors=errors,
+                )
+            )
             continue
 
+        if agreement.agreement_id in seen_agreement_ids:
+            collected_validation_issues.append(
+                ValidationIssue(
+                    source_file=Path(file_path).name,
+                    row_number=row_number,
+                    agreement_id=agreement.agreement_id,
+                    customer_id=agreement.customer_id,
+                    errors=["Duplicate agreement ID in source file"]
+                )
+            )
+            continue
+
+        seen_agreement_ids.add(agreement.agreement_id)
         agreements.append(agreement)
+
+    if validation_issues is not None:
+        validation_issues.extend(collected_validation_issues)
 
     if skipped_canceled:
         print(f"Skipped {skipped_canceled:,} canceled agreement rows")
 
-    if invalid_rows:
-        print(f"Skipped {len(invalid_rows):,} invalid agreement rows")
+    if validation_issues:
+        print(f"Skipped {len(validation_issues):,} invalid or duplicate agreement rows")
 
     return agreements
 
